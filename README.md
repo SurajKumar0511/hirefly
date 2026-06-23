@@ -13,23 +13,37 @@ hirefly/
 
 ## What's built so far
 
+**Phase A — Foundation: COMPLETE** ✅ (auth, master profile, resume parse, LinkedIn import)
+
 **Frontend (`web/`) — live-deployable today**
 - Landing page with a WebGL 3D hero (React Three Fiber) + scroll animations (Framer Motion)
-- Public portfolio page at `/u/[username]` (animated timeline, projects, skills) with OpenGraph share cards
-- App shell at `/dashboard` (overview, pipeline) — sleek/fast, no heavy 3D (per spec §4.2)
-- **Resume Tailoring** tool (`/dashboard/resume`) — paste a JD, get match score + keyword gaps + bullets
-- **AI Agents** overview (`/dashboard/agents`) reflecting the 4-agent design
-- Dark-first design system with glassmorphism + reduced-motion fallbacks (spec §4.3)
+- **Auth**: `/signup` + `/login` (JWT stored client-side), gated `/dashboard`
+- **Master profile editor** (`/dashboard/profile`) — full manual entry: basics, skills,
+  experience, education, projects, links
+- **Import** (`/dashboard/import`) — upload a resume (PDF/DOCX/TXT) or a LinkedIn export ZIP,
+  review the parsed draft + gap questions, apply to your profile
+- Public portfolio at `/u/[username]` — live from the backend (animated timeline, education,
+  projects, skills) with OpenGraph share cards
+- **Resume Tailoring** (`/dashboard/resume`), **AI Agents** overview (`/dashboard/agents`)
+- Dark-first design system, glassmorphism, reduced-motion fallbacks (spec §4.3)
 
 **Backend (`api/`) — runs today**
-- FastAPI app with auto OpenAPI docs at `/docs`
-- `GET /api/profile/{username}`, `POST /api/resume/tailor`, `GET /health`
-- **LLM gateway** (`app/llm.py`) — single wrapper around Claude with Pydantic-validated
-  structured output. Runs in a heuristic fallback when no API key is set, so everything
-  works out of the box; set `ANTHROPIC_API_KEY` for real Claude-tailored output.
+- FastAPI with auto OpenAPI docs at `/docs`
+- **Auth**: `POST /api/auth/register|login`, `GET /api/auth/me` — self-contained JWT + bcrypt
+- **Profile**: `GET|PUT /api/profile/me`, public `GET /api/profile/{username}`
+- **Ingestion**: `POST /api/resume/parse`, `POST /api/linkedin/import` — token-frugal
+  (deterministic text extraction + section/keyword detection, then a single cheap-model
+  LLM cleanup pass; zero tokens when no key is set)
+- **Tailoring**: `POST /api/resume/tailor`
+- **Persistence**: SQLAlchemy models (User → MasterProfile). SQLite by default, Postgres via
+  `DATABASE_URL`. Tables auto-create on startup; a demo `ada` profile is seeded.
+- **LLM gateway** (`app/llm.py`) — single Claude wrapper, Pydantic-validated output, with a
+  heuristic fallback so everything works without an API key.
 
-**Scaffolded / next up** (see *Build order* below): auth, Postgres persistence, resume
-file parsing, the discovery/shortlisting/prep agents (Celery), portfolio editor, billing.
+> Demo login (seeded): `ada@example.com` / `demopassword`.
+
+**Next up** (see *Build order*): Phase B resume engine (ATS templates, PDF/DOCX export, cover
+letters), then Phase C portfolio polish, Phase D agents (Celery), Phase E launch.
 
 ---
 
@@ -84,8 +98,12 @@ git push -u origin main
 The frontend can't run Python, so the FastAPI app needs its own host. A `Dockerfile`
 and `Procfile` are included.
 - **Railway / Render:** New project → deploy from GitHub → set **Root Directory = `api`**.
-  They detect the Dockerfile (or use the Procfile). Set env vars: `ANTHROPIC_API_KEY`,
-  `LLM_MODEL`, `CORS_ORIGINS` (= your Vercel URL), and later `DATABASE_URL`.
+  They detect the Dockerfile (or use the Procfile). Set env vars:
+  - `JWT_SECRET` — **required**, a long random string (`openssl rand -hex 32`)
+  - `CORS_ORIGINS` = your Vercel URL
+  - `DATABASE_URL` — **add a Postgres URL** (Neon/Supabase free tier). The default SQLite
+    file does **not** survive redeploys on these hosts, so accounts would be wiped.
+  - `ANTHROPIC_API_KEY`, `LLM_MODEL`, `LLM_MODEL_CHEAP` — for real AI output (optional to start)
 - Copy the resulting public URL into Vercel's `NEXT_PUBLIC_API_URL`, then redeploy the frontend.
 
 ### D. Custom domain (optional)
@@ -116,7 +134,7 @@ Buy a domain → add it in Vercel → Settings → Domains → follow the DNS in
 
 ## Build order (from spec §7)
 
-- **Phase A — Foundation:** auth, accounts, master-profile model, resume upload + parse, LinkedIn import
+- **Phase A — Foundation:** ✅ auth, accounts, master-profile model, manual entry, resume upload + parse, LinkedIn import
 - **Phase B — Resume engine:** ATS templates, PDF/DOCX export, JD tailoring ✅(started), cover letters, versions
 - **Phase C — Portfolio:** public pages ✅, themes, 3D surfaces ✅(started), share cards ✅, analytics
 - **Phase D — Agents:** discovery, shortlisting, prep, tracking, one-click assisted apply

@@ -75,6 +75,32 @@ class LLMGateway:
     def enabled(self) -> bool:
         return self._client is not None
 
+    def complete_json(
+        self,
+        system: str,
+        user: str,
+        *,
+        cheap: bool = False,
+        max_tokens: int = 1024,
+    ) -> dict | None:
+        """Generic JSON completion through the gateway. Returns None if the LLM
+        is disabled or the call fails — callers fall back to deterministic logic.
+        `cheap=True` routes to the low-cost model to conserve tokens."""
+        if not self._client:
+            return None
+        model = self._settings.llm_model_cheap if cheap else self._settings.llm_model
+        try:
+            msg = self._client.messages.create(
+                model=model,
+                max_tokens=max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": user}],
+            )
+            text = "".join(b.text for b in msg.content if b.type == "text")
+            return _extract_json(text)
+        except Exception:
+            return None
+
     def tailor_resume(
         self, job_description: str, profile: MasterProfile
     ) -> TailorResult:

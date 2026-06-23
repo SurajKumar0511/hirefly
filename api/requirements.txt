@@ -2,14 +2,25 @@
 fastapi>=0.115
 uvicorn[standard]>=0.32
 pydantic>=2.9
+pydantic[email]>=2.9
 pydantic-settings>=2.6
 anthropic>=0.40
 
+# Auth (self-contained JWT — spec §5.4 auth, Python-first)
+pyjwt>=2.9
+bcrypt>=4.2
+python-multipart>=0.0.12
+
+# Persistence (spec §5.1) — SQLite by default, Postgres when DATABASE_URL is set
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+
+# Resume / LinkedIn ingestion (Phase A) — deterministic, low-token
+pypdf>=5.0
+python-docx>=1.1
+
 # --- Add as features land (spec §5.1 / §5.2) ---
-# sqlalchemy>=2.0          # ORM
-# alembic>=1.13            # migrations
-# psycopg[binary]>=3.2     # Postgres driver
+# alembic>=1.13            # migrations (using create_all for v1)
 # pgvector>=0.3            # embeddings store
 # redis>=5.0               # cache / queues
 # celery>=5.4              # background agent jobs
-# python-multipart         # file uploads (resume parsing)

@@ -15,7 +15,7 @@ const pipeline = [
 export default function DashboardOverview() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Welcome back, Ada</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Your workspace</h1>
       <p className="mt-1 text-muted">Here's your job hunt at a glance.</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -62,22 +62,22 @@ export default function DashboardOverview() {
           </h2>
           <div className="flex flex-col gap-3">
             <Link
-              href="/dashboard/resume"
+              href="/dashboard/import"
               className="rounded-2xl bg-accent p-4 text-sm font-medium text-white transition-transform hover:scale-[1.02] glow-accent"
             >
+              ↥ Import a resume or LinkedIn
+            </Link>
+            <Link
+              href="/dashboard/profile"
+              className="glass rounded-2xl p-4 text-sm font-medium transition-colors hover:bg-[var(--glass-strong)]"
+            >
+              ◍ Edit my master profile
+            </Link>
+            <Link
+              href="/dashboard/resume"
+              className="glass rounded-2xl p-4 text-sm font-medium transition-colors hover:bg-[var(--glass-strong)]"
+            >
               ✦ Tailor a resume to a job
-            </Link>
-            <Link
-              href="/dashboard/agents"
-              className="glass rounded-2xl p-4 text-sm font-medium transition-colors hover:bg-[var(--glass-strong)]"
-            >
-              ⚡ Run the discovery agent
-            </Link>
-            <Link
-              href="/u/ada"
-              className="glass rounded-2xl p-4 text-sm font-medium transition-colors hover:bg-[var(--glass-strong)]"
-            >
-              ◑ View my public portfolio
             </Link>
           </div>
         </section>

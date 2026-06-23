@@ -45,6 +45,15 @@ export const sampleProfiles: Record<string, MasterProfile> = {
         ],
       },
     ],
+    education: [
+      {
+        school: "University of Lagos",
+        degree: "BSc",
+        field: "Computer Science",
+        start: "2012",
+        end: "2016",
+      },
+    ],
     projects: [
       {
         name: "Hirefly",

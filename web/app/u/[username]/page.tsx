@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "../../components/Reveal";
-import { getProfile } from "@/lib/sampleData";
+import { loadPublicProfile } from "@/lib/publicProfile";
 
 export async function generateMetadata(
   props: PageProps<"/u/[username]">
 ): Promise<Metadata> {
   const { username } = await props.params;
-  const profile = getProfile(username);
+  const profile = await loadPublicProfile(username);
   if (!profile) return { title: "Profile not found" };
   return {
     title: `${profile.name} — ${profile.headline}`,
@@ -23,7 +23,7 @@ export async function generateMetadata(
 
 export default async function PortfolioPage(props: PageProps<"/u/[username]">) {
   const { username } = await props.params;
-  const profile = getProfile(username);
+  const profile = await loadPublicProfile(username);
   if (!profile) notFound();
 
   const accent = profile.accent;
@@ -110,6 +110,32 @@ export default async function PortfolioPage(props: PageProps<"/u/[username]">) {
             </div>
           </section>
         </Reveal>
+
+        {/* Education */}
+        {profile.education.length > 0 && (
+          <Reveal delay={0.05}>
+            <section className="mt-12">
+              <h2 className="mb-5 text-sm font-semibold uppercase tracking-widest text-muted">
+                Education
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {profile.education.map((ed, i) => (
+                  <div key={i} className="glass rounded-2xl p-5">
+                    <h3 className="font-semibold">{ed.school}</h3>
+                    <p className="mt-1 text-sm text-muted">
+                      {[ed.degree, ed.field].filter(Boolean).join(", ")}
+                    </p>
+                    {(ed.start || ed.end) && (
+                      <p className="mt-1 font-mono text-xs text-muted">
+                        {ed.start} — {ed.end}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          </Reveal>
+        )}
 
         {/* Projects */}
         <Reveal delay={0.05}>

@@ -1,0 +1,15 @@
+# Hirefly API — core runtime deps (spec §5.1)
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+pydantic-settings>=2.6
+anthropic>=0.40
+
+# --- Add as features land (spec §5.1 / §5.2) ---
+# sqlalchemy>=2.0          # ORM
+# alembic>=1.13            # migrations
+# psycopg[binary]>=3.2     # Postgres driver
+# pgvector>=0.3            # embeddings store
+# redis>=5.0               # cache / queues
+# celery>=5.4              # background agent jobs
+# python-multipart         # file uploads (resume parsing)
